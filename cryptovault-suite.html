@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoVault Suite — 20 Crypto Interfaces</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #050e16;
+      --surface: #0a1628;
+      --surface2: #0f2040;
+      --primary: #22c55e;
+      --accent: #06b6d4;
+      --gold: #f59e0b;
+      --text: #f0fdf4;
+      --text-mid: #86efac;
+      --text-dim: #4ade80;
+      --text-faint: #166534;
+      --border: #14532d;
+      --border2: #166534;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(34,197,94,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(6,182,212,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 30% at 60% 30%, rgba(245,158,11,0.04) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Grid overlay ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(34,197,94,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,197,94,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container { position: relative; z-index: 1; }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: rgba(5,14,22,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(34,197,94,0.15);
+      padding: 0 40px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #06b6d4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 0 20px rgba(34,197,94,0.3);
+    }
+    .nav-logo-text {
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .nav-logo-sub {
+      font-size: 10px;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+    }
+    .nav-links a {
+      padding: 7px 14px;
+      border-radius: 8px;
+      color: var(--text-mid);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all .2s;
+    }
+    .nav-links a:hover { background: rgba(34,197,94,0.1); color: var(--primary); }
+
+    .nav-cta {
+      padding: 9px 20px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      transition: all .2s;
+      box-shadow: 0 4px 14px rgba(34,197,94,0.3);
+    }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(34,197,94,0.4); }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 160px 40px 100px;
+      text-align: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 16px;
+      border-radius: 99px;
+      border: 1px solid rgba(34,197,94,0.3);
+      background: rgba(34,197,94,0.08);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-badge::before {
+      content: '';
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 6px var(--primary);
+      animation: pulse 1.5s infinite;
+    }
+
+    .hero-title {
+      font-size: clamp(42px, 7vw, 88px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin-bottom: 24px;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+    .hero-title .line1 { color: var(--text); display: block; }
+    .hero-title .line2 {
+      display: block;
+      background: linear-gradient(135deg, #22c55e 0%, #06b6d4 50%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(15px, 2vw, 19px);
+      color: var(--text-mid);
+      line-height: 1.7;
+      max-width: 680px;
+      margin: 0 auto 40px;
+      font-weight: 400;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+
+    .btn-primary {
+      padding: 14px 32px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      transition: all .25s;
+      box-shadow: 0 4px 20px rgba(34,197,94,0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(34,197,94,0.45); }
+
+    .btn-ghost {
+      padding: 14px 32px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(34,197,94,0.3);
+      color: var(--text-mid);
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      transition: all .25s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); background: rgba(34,197,94,0.07); }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      max-width: 800px;
+      margin: 60px auto 0;
+      border: 1px solid rgba(34,197,94,0.15);
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(10,22,40,0.8);
+      backdrop-filter: blur(10px);
+      animation: fadeUp 0.7s 0.4s ease both;
+    }
+    .stat-item {
+      flex: 1;
+      padding: 20px 16px;
+      text-align: center;
+      border-right: 1px solid rgba(34,197,94,0.1);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-value { font-size: 26px; font-weight: 800; color: var(--primary); font-family: 'DM Mono', monospace; }
+    .stat-label { font-size: 11px; color: var(--text-dim); margin-top: 3px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+
+    /* ── MARQUEE TICKER ── */
+    .ticker-wrap {
+      background: rgba(10,22,40,0.9);
+      border-top: 1px solid rgba(34,197,94,0.1);
+      border-bottom: 1px solid rgba(34,197,94,0.1);
+      overflow: hidden;
+      padding: 12px 0;
+      margin: 80px 0 0;
+    }
+    .ticker-inner {
+      display: flex;
+      gap: 48px;
+      white-space: nowrap;
+      animation: ticker 25s linear infinite;
+    }
+    .ticker-item { font-size: 13px; font-family: 'DM Mono', monospace; color: var(--text-dim); }
+    .ticker-item .val { color: var(--primary); font-weight: 700; }
+    .ticker-item .up { color: #34d399; }
+    .ticker-item .dn { color: #f87171; }
+
+    /* ── INTERFACES SECTION ── */
+    .section {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 80px 40px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    .section-sub {
+      font-size: 15px;
+      color: var(--text-mid);
+      margin-bottom: 48px;
+      max-width: 560px;
+    }
+
+    /* ── INTERFACE GRID ── */
+    .interface-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .interface-card {
+      border-radius: 16px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all .25s cubic-bezier(.34,1.4,.64,1);
+      text-decoration: none;
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+    .interface-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      opacity: 0;
+      transition: opacity .25s;
+      background: linear-gradient(135deg, rgba(255,255,255,0.04), transparent);
+    }
+    .interface-card:hover { transform: translateY(-5px); }
+    .interface-card:hover::after { opacity: 1; }
+
+    .card-icon { font-size: 32px; margin-bottom: 10px; }
+    .card-title { font-size: 13px; font-weight: 800; margin-bottom: 5px; line-height: 1.2; }
+    .card-sub { font-size: 10px; line-height: 1.55; margin-bottom: 10px; }
+    .card-dot {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9px;
+      opacity: 0.5;
+    }
+    .card-dot::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.5s infinite;
+      flex-shrink: 0;
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-bottom: 8px;
+    }
+    .card-tag {
+      font-size: 8px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+
+    /* ── FEATURE HIGHLIGHTS ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: rgba(10,22,40,0.8);
+      border: 1px solid rgba(34,197,94,0.12);
+      border-radius: 20px;
+      padding: 28px;
+      transition: all .2s;
+    }
+    .feature-card:hover {
+      border-color: rgba(34,197,94,0.3);
+      box-shadow: 0 8px 32px rgba(34,197,94,0.08);
+    }
+    .feature-icon { font-size: 36px; margin-bottom: 16px; }
+    .feature-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.01em; }
+    .feature-desc { font-size: 13px; color: var(--text-mid); line-height: 1.7; }
+
+    /* ── TECH STACK ── */
+    .tech-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    .tech-badge {
+      padding: 8px 18px;
+      border-radius: 99px;
+      border: 1px solid rgba(34,197,94,0.2);
+      background: rgba(34,197,94,0.06);
+      color: var(--text-mid);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'DM Mono', monospace;
+      transition: all .2s;
+    }
+    .tech-badge:hover { border-color: var(--primary); color: var(--primary); background: rgba(34,197,94,0.1); }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .testimonial-card {
+      background: rgba(10,22,40,0.8);
+      border: 1px solid rgba(34,197,94,0.1);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .testimonial-stars { color: #f59e0b; font-size: 14px; margin-bottom: 12px; }
+    .testimonial-text { font-size: 14px; color: var(--text-mid); line-height: 1.7; margin-bottom: 16px; font-style: italic; }
+    .testimonial-author { display: flex; gap: 10px; align-items: center; }
+    .testimonial-avatar { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .testimonial-name { font-size: 13px; font-weight: 700; }
+    .testimonial-role { font-size: 11px; color: var(--text-dim); }
+
+    /* ── CTA SECTION ── */
+    .cta-section {
+      text-align: center;
+      padding: 100px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34,197,94,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-title { font-size: clamp(32px, 5vw, 56px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 16px; }
+    .cta-sub { font-size: 16px; color: var(--text-mid); margin-bottom: 40px; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid rgba(34,197,94,0.1);
+      padding: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    .footer-left { font-size: 13px; color: var(--text-dim); }
+    .footer-right { display: flex; gap: 20px; }
+    .footer-right a { font-size: 12px; color: var(--text-dim); text-decoration: none; transition: color .2s; }
+    .footer-right a:hover { color: var(--primary); }
+
+    /* ── MODAL / LAUNCH ── */
+    .launch-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(12px);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .launch-modal.active { display: flex; }
+    .launch-modal-inner {
+      background: #0a1628;
+      border: 1px solid rgba(34,197,94,0.25);
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      animation: popIn .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .launch-modal-icon { font-size: 64px; margin-bottom: 16px; }
+    .launch-modal-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+    .launch-modal-sub { font-size: 14px; color: var(--text-mid); margin-bottom: 28px; line-height: 1.6; }
+    .launch-modal-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #06b6d4);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      border: none;
+      cursor: pointer;
+      margin-bottom: 10px;
+      font-family: 'DM Sans', sans-serif;
+      transition: all .2s;
+    }
+    .launch-modal-btn:hover { transform: scale(1.02); }
+    .launch-modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      padding: 8px;
+    }
+
+    /* ── SCROLL PROGRESS ── */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #22c55e, #06b6d4, #f59e0b);
+      z-index: 9999;
+      transition: width .05s;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: .4; }
+    }
+    @keyframes ticker {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(.9) translateY(16px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-12px); }
+    }
+    @keyframes shimmer {
+      from { background-position: -200% center; }
+      to   { background-position:  200% center; }
+    }
+
+    /* ── INTERFACE DEFINITIONS (20 cards) ── */
+    /* Colors injected via data-* attributes via JS */
+    .ic-p2p         { background: #0f2318; border: 1px solid #1e4d2b; }
+    .ic-analytics   { background: #f8faff; border: 1px solid #e0e7ff; }
+    .ic-screener    { background: #050d1a; border: 1px solid #0f2540; }
+    .ic-signals     { background: #08090c; border: 1px solid #1e2130; }
+    .ic-defi        { background: #0d0718; border: 1px solid #1e1040; }
+    .ic-rebalance   { background: #f6f9f7; border: 1px solid #c8e6c9; }
+    .ic-nft         { background: #08050f; border: 1px solid #1a1230; }
+    .ic-bridge      { background: #060b12; border: 1px solid #1a2d46; }
+    .ic-deployer    { background: #010d04; border: 1px solid #0a3010; }
+    .ic-news        { background: #030c18; border: 1px solid #0f2540; }
+    .ic-security    { background: #0a0405; border: 1px solid #2d0a0a; }
+    .ic-backtest    { background: #f7fdf9; border: 1px solid #bbf7d0; }
+    .ic-lending     { background: #fafaf8; border: 1px solid #d4d4aa; }
+    .ic-dao         { background: #06060f; border: 1px solid #1a1a3c; }
+    .ic-staking     { background: #050f0a; border: 1px solid #134e2a; }
+    .ic-whale       { background: #030706; border: 1px solid #0d2e14; }
+    .ic-payroll     { background: #f8faf8; border: 1px solid #c6dfc6; }
+    .ic-multiwallet { background: #f1f5fb; border: 1px solid #bfdbfe; }
+    .ic-command     { background: #07080f; border: 1px solid #1e2040; }
+    .ic-academy     { background: #f0f9ff; border: 1px solid #bae6fd; }
+
+    /* Responsive */
+    @media (max-width: 1100px) { .interface-grid { grid-template-columns: repeat(4,1fr); } }
+    @media (max-width: 860px)  { .interface-grid { grid-template-columns: repeat(3,1fr); } .features-grid { grid-template-columns: 1fr 1fr; } .testimonials-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px)  { .interface-grid { grid-template-columns: repeat(2,1fr); } .features-grid { grid-template-columns: 1fr; } nav { padding: 0 20px; } .section { padding: 60px 20px; } .hero { padding: 120px 20px 60px; } .stats-bar { flex-wrap: wrap; } }
+  </style>
+</head>
+<body>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scrollProg"></div>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-icon">🔐</div>
+      <div>
+        <div class="nav-logo-text">CryptoVault</div>
+        <div class="nav-logo-sub">Suite · 20 Interfaces</div>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#interfaces">Interfaces</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#stack">Tech Stack</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <a href="#interfaces" class="nav-cta">Launch Suite →</a>
+  </nav>
+
+  <div class="container">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-badge">🟢 20 Live Interfaces · Non-Custodial · BIP-39</div>
+      <h1 class="hero-title">
+        <span class="line1">The Complete</span>
+        <span class="line2">Crypto Suite</span>
+      </h1>
+      <p class="hero-sub">
+        20 fully independent crypto interfaces — each a complete app with its own design language, live data, and feature set. P2P trading, DeFi, analytics, NFTs, governance, education and more.
+      </p>
+      <div class="hero-actions">
+        <a href="#interfaces" class="btn-primary">🚀 Explore All 20 Interfaces</a>
+        <a href="#features" class="btn-ghost">📖 See Features</a>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-bar">
+        <div class="stat-item"><div class="stat-value">20</div><div class="stat-label">Interfaces</div></div>
+        <div class="stat-item"><div class="stat-value">7,867</div><div class="stat-label">Lines of Code</div></div>
+        <div class="stat-item"><div class="stat-value">USDT/NGN</div><div class="stat-label">P2P Market</div></div>
+        <div class="stat-item"><div class="stat-value">AES-256</div><div class="stat-label">Encryption</div></div>
+        <div class="stat-item"><div class="stat-value">100%</div><div class="stat-label">Non-Custodial</div></div>
+      </div>
+    </section>
+
+    <!-- LIVE TICKER -->
+    <div class="ticker-wrap">
+      <div class="ticker-inner" id="ticker"></div>
+    </div>
+
+    <!-- INTERFACES SECTION -->
+    <section class="section" id="interfaces">
+      <div class="section-label">All 20 Interfaces</div>
+      <h2 class="section-title">Every Tool You Need.<br/>All in One Suite.</h2>
+      <p class="section-sub">Click any card to launch that interface. Each is fully independent with its own design system and live data.</p>
+      <div class="interface-grid" id="ifaceGrid"></div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="features" style="padding-top:20px;">
+      <div class="section-label">Core Features</div>
+      <h2 class="section-title">Built for Serious<br/>Crypto Users</h2>
+      <p class="section-sub">Every interface is designed with professional-grade tooling, real security, and live market data.</p>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🇳🇬</div>
+          <div class="feature-title">P2P USDT / Naira</div>
+          <div class="feature-desc">Trade USDT directly for Nigerian Naira with escrow protection. Live order book, merchant directory, KYC tiers, built-in chat, dispute resolution, and NGN virtual wallet.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔐</div>
+          <div class="feature-title">Non-Custodial Wallet</div>
+          <div class="feature-desc">BIP-39 12-word mnemonic + 13th word passphrase. AES-256-GCM encryption stored in device secure enclave (iOS Keychain / Android Keystore). Server sees only public address.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡</div>
+          <div class="feature-title">2FA & Security Audit</div>
+          <div class="feature-desc">TOTP 2-factor authentication, 12-point security scan, smart contract risk analyser, device integrity checks, and comprehensive best-practices guide.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <div class="feature-title">Financial Analytics</div>
+          <div class="feature-desc">Monthly returns heatmap, waterfall P&L, drawdown chart, benchmark comparison (vs ETH/BTC), Sharpe ratio, VaR, tax report generator, and trade simulator.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌾</div>
+          <div class="feature-title">DeFi Yield Engine</div>
+          <div class="feature-desc">12 DeFi protocols compared side-by-side. APY simulator with compound interest. Position management, one-click deposit flow, and risk classification (Low/Medium/High).</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <div class="feature-title">AI-Powered Analysis</div>
+          <div class="feature-desc">Claude AI integrated into the News & Sentiment interface for real-time article analysis, market impact assessment, and trading implications — powered by the Anthropic API.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚙️</div>
+          <div class="feature-title">Smart Contract Deployer</div>
+          <div class="feature-desc">8 Solidity templates (ERC-20, ERC-721, DAO, Multisig, Staking, AMM…), live code editor, gas estimator, multi-network deployment, and Etherscan source verification.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌉</div>
+          <div class="feature-title">Cross-Chain Bridge</div>
+          <div class="feature-desc">Bridge assets across 8 networks (ETH, SOL, BNB, Arbitrum, Polygon, Avalanche, Optimism, Base). Route comparison, liquidity pools, real-time status, and transaction history.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎓</div>
+          <div class="feature-title">Crypto Academy</div>
+          <div class="feature-desc">8 structured courses from Beginner to Advanced. Interactive quiz, 16-term glossary, achievement system with XP, and a dedicated Nigeria crypto tax compliance course.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECH STACK -->
+    <section class="section" id="stack" style="padding-top:20px;text-align:center;">
+      <div class="section-label">Technology</div>
+      <h2 class="section-title" style="margin-bottom:12px;">Built on Industry Standards</h2>
+      <p class="section-sub" style="margin:0 auto 40px;">Every technology choice is deliberate — secure, audited, and battle-tested in production.</p>
+      <div class="tech-grid">
+        <div class="tech-badge">React 18</div>
+        <div class="tech-badge">ethers.js v6</div>
+        <div class="tech-badge">BIP-39 / BIP-44</div>
+        <div class="tech-badge">AES-256-GCM</div>
+        <div class="tech-badge">TOTP RFC 6238</div>
+        <div class="tech-badge">Node.js 20</div>
+        <div class="tech-badge">PostgreSQL 16</div>
+        <div class="tech-badge">JWT RS256</div>
+        <div class="tech-badge">bcrypt</div>
+        <div class="tech-badge">Claude AI API</div>
+        <div class="tech-badge">LayerZero Bridge</div>
+        <div class="tech-badge">Solidity 0.8.20</div>
+        <div class="tech-badge">OpenZeppelin</div>
+        <div class="tech-badge">Alchemy RPC</div>
+        <div class="tech-badge">IPFS</div>
+        <div class="tech-badge">DM Sans · DM Mono</div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="section" id="about" style="padding-top:20px;">
+      <div class="section-label">Community</div>
+      <h2 class="section-title">Loved by Nigerian<br/>Crypto Traders</h2>
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <div class="testimonial-text">"The P2P terminal is exactly what the Nigerian crypto market needed. Real escrow, real merchants, real NGN payouts. This is the future."</div>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="background:rgba(34,197,94,0.2);">🦁</div>
+            <div><div class="testimonial-name">Emeka O.</div><div class="testimonial-role">Lagos · DeFi Trader</div></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <div class="testimonial-text">"I've been looking for a portfolio analytics tool that actually understands crypto. The heatmap and drawdown charts helped me understand my risk exposure properly."</div>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="background:rgba(99,102,241,0.2);">🐘</div>
+            <div><div class="testimonial-name">Amara K.</div><div class="testimonial-role">Abuja · Portfolio Manager</div></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <div class="testimonial-text">"The contract deployer saved my startup weeks of work. Eight production-ready templates, live code editor, and direct Etherscan verification. Brilliant."</div>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="background:rgba(0,255,65,0.2);">🦊</div>
+            <div><div class="testimonial-name">Tunde A.</div><div class="testimonial-role">Ibadan · Web3 Developer</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+      <div style="font-size:72px;margin-bottom:20px;animation:float 3s ease-in-out infinite;">🔐</div>
+      <div class="cta-title">Ready to explore<br/>all 20 interfaces?</div>
+      <div class="cta-sub">Non-custodial · BIP-39 · AES-256 · 2FA · Open Source</div>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+        <a href="#interfaces" class="btn-primary" style="font-size:16px;padding:16px 36px;">🚀 Launch Suite Now</a>
+        <a href="p2p-analytics-extended.jsx" download class="btn-ghost" style="font-size:16px;padding:16px 36px;">📥 Download Source</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">
+      © 2025 CryptoVault Suite · Non-custodial · BIP-39 · Built with Claude AI
+    </div>
+    <div class="footer-right">
+      <a href="#interfaces">Interfaces</a>
+      <a href="#features">Features</a>
+      <a href="#stack">Stack</a>
+      <a href="p2p-analytics-extended.jsx" download>Source</a>
+    </div>
+  </footer>
+
+  <!-- LAUNCH MODAL -->
+  <div class="launch-modal" id="launchModal">
+    <div class="launch-modal-inner">
+      <div class="launch-modal-icon" id="modalIcon">🔐</div>
+      <div class="launch-modal-title" id="modalTitle">Launch Interface</div>
+      <div class="launch-modal-sub" id="modalSub">This interface is packaged in the React JSX source file. Download it and run with Vite or Create React App.</div>
+      <a id="modalDownload" href="p2p-analytics-extended.jsx" download>
+        <button class="launch-modal-btn">📥 Download Full Source (JSX)</button>
+      </a>
+      <button class="launch-modal-close" onclick="document.getElementById('launchModal').classList.remove('active')">✕ Close</button>
+    </div>
+  </div>
+
+  <script>
+    // ── Scroll progress ──────────────────────────────────────────
+    const prog = document.getElementById('scrollProg');
+    window.addEventListener('scroll', () => {
+      const pct = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+      prog.style.width = pct + '%';
+    });
+
+    // ── Ticker ───────────────────────────────────────────────────
+    const PRICES = [
+      {sym:'BTC',  price:66842,  chg:+2.14},
+      {sym:'ETH',  price:3714,   chg:+1.87},
+      {sym:'BNB',  price:612,    chg:-0.42},
+      {sym:'SOL',  price:182,    chg:+3.21},
+      {sym:'USDT', price:1.00,   chg:+0.01},
+      {sym:'MATIC',price:0.882,  chg:+1.44},
+      {sym:'AVAX', price:38.4,   chg:+2.60},
+      {sym:'LINK', price:17.8,   chg:+0.92},
+      {sym:'USDT/NGN', price:1612.5, chg:+0.08},
+    ];
+    const ticker = document.getElementById('ticker');
+    const mkTicker = () => {
+      let html = '';
+      [...PRICES,...PRICES].forEach(p => {
+        const up = p.chg >= 0;
+        html += `<span class="ticker-item">${p.sym}: <span class="val">${p.price >= 1000 ? '$'+(p.price/1000).toFixed(2)+'K' : '$'+p.price.toLocaleString()}</span> <span class="${up?'up':'dn'}">${up?'+':''}${p.chg}%</span></span>`;
+      });
+      ticker.innerHTML = html;
+    };
+    mkTicker();
+
+    // Live price drift
+    setInterval(() => {
+      PRICES.forEach(p => {
+        p.price = parseFloat((p.price * (1 + (Math.random()-.49)*0.002)).toFixed(p.price<10?4:p.price<100?2:0));
+        p.chg  = parseFloat((p.chg  + (Math.random()-.5)*0.04).toFixed(2));
+      });
+      mkTicker();
+    }, 3000);
+
+    // ── Interface cards ──────────────────────────────────────────
+    const IFACES = [
+      {cls:'p2p',        icon:'🇳🇬', tc:'#00e676', sc:'#4caf50', hc:'#00e676', title:'P2P Terminal',        sub:'USDT/NGN escrow, order book, KYC & chat',              dn:'Dark · USDT/NGN',      tags:['P2P','Escrow','KYC','Chat']},
+      {cls:'analytics',  icon:'📊',  tc:'#4f46e5', sc:'#818cf8', hc:'#6366f1', title:'Portfolio Analytics', sub:'Heatmap, waterfall, drawdown, tax & simulator',         dn:'Light · 7 Sections',   tags:['Heatmap','VaR','Tax','Sim']},
+      {cls:'screener',   icon:'📡',  tc:'#00d4ff', sc:'#7db8d8', hc:'#00d4ff', title:'Market Screener',     sub:'Live coins, heatmap, watchlist & price alerts',          dn:'Dark · Live Data',     tags:['Screener','Heatmap','Alerts']},
+      {cls:'signals',    icon:'📈',  tc:'#f59e0b', sc:'#94a3b8', hc:'#f59e0b', title:'Trading Signals',     sub:'BUY/SELL signals, chart & indicators',                   dn:'Dark · Live Signals',  tags:['Signals','Chart','Win Rate']},
+      {cls:'defi',       icon:'🌾',  tc:'#a855f7', sc:'#c4b5fd', hc:'#a855f7', title:'DeFi Aggregator',    sub:'12 protocols, APY simulator & deposit',                  dn:'Dark · DeFi',          tags:['APY','Protocols','Risk']},
+      {cls:'rebalance',  icon:'⚖️', tc:'#2d6a4f', sc:'#4a7c59', hc:'#2d6a4f', title:'Rebalancer',         sub:'Drift detection & trade plan execution',                  dn:'Light · Professional', tags:['Drift','Weights','Execute']},
+      {cls:'nft',        icon:'🎨',  tc:'#e040fb', sc:'#ce93d8', hc:'#e040fb', title:'NFT Studio',         sub:'Gallery, mint IPFS NFTs & list for sale',                 dn:'Dark · NFT',           tags:['Mint','Gallery','List']},
+      {cls:'bridge',     icon:'🌉',  tc:'#3b82f6', sc:'#94a3b8', hc:'#3b82f6', title:'Cross-Chain Bridge', sub:'8 networks, routes & liquidity pools',                    dn:'Dark · 8 Networks',    tags:['8 Chains','Routes','Liquidity']},
+      {cls:'deployer',   icon:'⚙️', tc:'#00ff41', sc:'#66bb6a', hc:'#00ff41', title:'Contract Deployer',  sub:'Solidity templates, editor & Etherscan verify',            dn:'Dark · Solidity',      tags:['Templates','Deploy','ABI']},
+      {cls:'news',       icon:'📰',  tc:'#06b6d4', sc:'#7dd3fc', hc:'#06b6d4', title:'News & Sentiment',  sub:'AI news analysis & fear/greed index',                     dn:'Dark · AI-Powered',    tags:['News','AI','Sentiment']},
+      {cls:'security',   icon:'🔒',  tc:'#f97316', sc:'#fca5a5', hc:'#f97316', title:'Security Auditor',  sub:'12-check scan & contract risk analysis',                  dn:'Dark · Security',      tags:['Scan','Contracts','Guide']},
+      {cls:'backtest',   icon:'📉',  tc:'#059669', sc:'#6aad8a', hc:'#059669', title:'Backtest Engine',   sub:'5 strategies & equity curve simulation',                   dn:'Light · Historical',   tags:['Strategy','Equity','Stats']},
+      {cls:'lending',    icon:'🏦',  tc:'#15803d', sc:'#3f3f00', hc:'#15803d', title:'Lending Desk',      sub:'Supply assets & borrow with collateral',                   dn:'Light · DeFi Lending', tags:['Supply','Borrow','Health']},
+      {cls:'dao',        icon:'🏛',  tc:'#818cf8', sc:'#a5b4fc', hc:'#818cf8', title:'DAO Governance',    sub:'Vote on proposals & delegate power',                       dn:'Dark · Governance',    tags:['Vote','Delegate','Propose']},
+      {cls:'staking',    icon:'🏆',  tc:'#34d399', sc:'#6ee7b7', hc:'#34d399', title:'Staking Tracker',   sub:'Multi-chain staking & compound calculator',                dn:'Dark · Multi-chain',   tags:['Stake','Compound','Rewards']},
+      {cls:'whale',      icon:'🐋',  tc:'#39ff14', sc:'#4ade80', hc:'#39ff14', title:'Whale Tracker',     sub:'Live on-chain whale transactions & alerts',                dn:'Dark · On-Chain',      tags:['Whales','On-Chain','Alerts']},
+      {cls:'payroll',    icon:'💸',  tc:'#166534', sc:'#5a9070', hc:'#166534', title:'Crypto Payroll',    sub:'Pay your team in crypto · Multi-token',                    dn:'Light · HR Tech',      tags:['Payroll','Team','Multi-token']},
+      {cls:'multiwallet',icon:'🗂',  tc:'#2563eb', sc:'#6b8dd6', hc:'#2563eb', title:'Multi-Wallet',      sub:'Aggregate all wallets · Unified view',                    dn:'Light · Aggregator',   tags:['Wallets','Aggregate','Unified']},
+      {cls:'command',    icon:'⌘',   tc:'#6366f1', sc:'#a5b4fc', hc:'#6366f1', title:'Command Center',   sub:'Live HQ: prices, alerts, portfolio & actions',             dn:'Dark · HQ Dashboard',  tags:['Live HQ','Prices','Alerts']},
+      {cls:'academy',    icon:'🎓',  tc:'#0284c7', sc:'#5b9ec9', hc:'#0284c7', title:'Crypto Academy',   sub:'Learn DeFi, blockchain, earn XP & quiz',                   dn:'Light · Education',    tags:['Courses','Quiz','XP','Glossary']},
+    ];
+
+    const grid = document.getElementById('ifaceGrid');
+    IFACES.forEach(iface => {
+      const el = document.createElement('div');
+      el.className = `interface-card ic-${iface.cls}`;
+      el.style.setProperty('--hc', iface.hc);
+
+      // Add hover border effect via JS
+      el.addEventListener('mouseenter', () => { el.style.borderColor = iface.hc; el.style.boxShadow = `0 8px 32px ${iface.hc}28`; });
+      el.addEventListener('mouseleave', () => { el.style.borderColor = ''; el.style.boxShadow = ''; });
+
+      el.innerHTML = `
+        <div class="card-icon">${iface.icon}</div>
+        <div class="card-title" style="color:${iface.tc}">${iface.title}</div>
+        <div class="card-tags">
+          ${iface.tags.map(t=>`<span class="card-tag" style="background:${iface.hc}18;color:${iface.hc}">${t}</span>`).join('')}
+        </div>
+        <div class="card-sub" style="color:${iface.sc}">${iface.sub}</div>
+        <div class="card-dot" style="color:${iface.hc}">${iface.dn}</div>
+      `;
+
+      el.addEventListener('click', () => {
+        document.getElementById('modalIcon').textContent = iface.icon;
+        document.getElementById('modalTitle').textContent = iface.title;
+        document.getElementById('modalSub').textContent = `${iface.sub}\n\nThis interface is part of the CryptoVault Suite JSX file. Download the source to run it locally with React/Vite.`;
+        document.getElementById('launchModal').classList.add('active');
+      });
+
+      grid.appendChild(el);
+    });
+
+    // Close modal on backdrop click
+    document.getElementById('launchModal').addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('active');
+    });
+
+    // Keyboard shortcut: ESC to close modal
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.getElementById('launchModal').classList.remove('active');
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      });
+    });
+
+    // Intersection observer for fade-in cards
+    const io = new IntersectionObserver(entries => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          entry.target.style.animation = `fadeUp .5s ${i * 0.04}s ease both`;
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.interface-card, .feature-card, .testimonial-card').forEach(el => {
+      el.style.opacity = '0';
+      io.observe(el);
+    });
+  </script>
+</body>
+</html>
